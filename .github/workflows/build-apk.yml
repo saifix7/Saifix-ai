@@ -11,7 +11,6 @@ permissions:
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,6 +19,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -29,12 +29,12 @@ jobs:
 
       - name: Install dependencies & build web bundle
         run: |
-          npm install
+          npm install --legacy-peer-deps
           npm run build
 
       - name: Initialize Capacitor Android project
         run: |
-          npm install --no-save @capacitor/core@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0
+          npm install --no-save --legacy-peer-deps @capacitor/core@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0
           npx cap add android
           rm -f android/app/src/main/java/com/saifix/ai/MainActivity.java
           cp -r android-native/app/src/main/* android/app/src/main/
@@ -77,13 +77,14 @@ jobs:
           mkdir -p release-apk
           cp android/app/build/outputs/apk/debug/app-debug.apk release-apk/Saifix-AI-debug.apk
 
-      - name: Upload APK Workflow Artifact
+      - name: Upload APK workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Saifix-AI-debug.apk
+          name: Saifix-AI-debug
           path: release-apk/Saifix-AI-debug.apk
+          if-no-files-found: error
 
-      - name: Publish Direct APK Download Release
+      - name: Publish direct APK download release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
